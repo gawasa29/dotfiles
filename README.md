@@ -69,6 +69,9 @@ cd ~/work/dotfiles
 | `uv` | Python とそのパッケージの管理 | [リンク](https://docs.astral.sh/uv/) |
 | `yt-dlp` | 動画や音声のダウンロード | [リンク](https://github.com/yt-dlp/yt-dlp) |
 | `1password-cli` | ターミナルから 1Password を使う | [リンク](https://developer.1password.com/docs/cli/get-started/) |
+| `antigravity-cli` | Google Antigravity の CLI（`agy` コマンド） | [リンク](https://antigravity.google/product/antigravity-cli) |
+| `claude-code` | Anthropic の Claude Code CLI（`claude` コマンド） | [リンク](https://claude.com/product/claude-code) |
+| `codex` | OpenAI の Codex CLI（`codex` コマンド） | [リンク](https://github.com/openai/codex) |
 | `grok-build` | xAI の Grok CLI（`grok` コマンド） | [リンク](https://grok.com/product/build) |
 
 **アプリ**
@@ -135,13 +138,16 @@ git remote set-url origin git@github.com:gawasa29/dotfiles.git
 ssh -T git@github.com
 ```
 
-**Grok CLI にログインする**
+**使う AI CLI にログインする**
+
+契約中・利用中のものだけ実行すれば大丈夫です（`claude` は有料プランまたは API キーが必要です）。
 
 ```bash
-grok login
+agy login          # Google Antigravity CLI
+claude auth login  # Claude Code
+codex login        # OpenAI Codex CLI
+grok login         # Grok CLI（Sign in with Grok を選択）
 ```
-
-サインイン方法の選択画面が出たら、`Sign in with Grok` を選んでブラウザでログインします。
 
 **Xcode の初期設定をする**
 

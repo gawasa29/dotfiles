@@ -5,6 +5,9 @@ brew "node"
 brew "uv"
 brew "yt-dlp"
 cask "1password-cli"
+cask "antigravity-cli"
+cask "claude-code"
+cask "codex"
 cask "grok-build"
 
 # Apps
