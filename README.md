@@ -1,7 +1,7 @@
 # dotfiles
 
-新しい Mac に入れるものと、その入れ方をまとめたリポジトリです。
-どれも、それぞれの公式サイトが案内している方法で入れます。
+新しい Mac に入れるものと、その設定をまとめたリポジトリです。
+Homebrew（`Brewfile`）で入れられる CLI・アプリと、主な設定ファイル（Git / Karabiner-Elements / zsh）をコード管理しています。
 
 ## 全体の流れ
 
@@ -9,109 +9,108 @@
 
 | # | やること | 入れ方 |
 | --- | --- | --- |
-| 1 | [Karabiner-Elements](#1-karabiner-elements) | 公式サイトからダウンロード |
-| 2 | [Xcode](#2-xcode) | App Store |
-| 3 | [Google Chrome](#3-google-chrome) | 公式サイトからダウンロード |
-| 4 | [1Password](#4-1password) | 公式サイトからダウンロード |
-| 5 | [Claude Desktop](#5-claude-desktop) | 公式サイトからダウンロード。CLI は公式ページの方法 |
-| 6 | [Homebrew](#6-homebrew) | 公式サイトのコマンド |
-| 7 | [このリポジトリと Brewfile](#7-このリポジトリと-brewfile) | `brew bundle` |
-| 8 | [入れたあとの設定](#8-入れたあとの設定) | コマンドとアプリの設定 |
-| 9 | [Node.js](#9-nodejs) | 公式サイトからダウンロード |
-| 10 | [Muse](#10-muse) | 公式サイトからダウンロード |
-| 11 | [op-stash](#11-op-stash) | `npm install -g` |
-| 12 | [pnpm](#12-pnpm) | `npm install -g --allow-scripts=pnpm` |
-| 13 | [Asana](#13-asana) | 公式サイトからダウンロード |
+| 1 | [Xcode](#1-xcode) | App Store（時間がかかるので最初に開始） |
+| 2 | [Homebrew](#2-homebrew) | 公式サイトのコマンド |
+| 3 | [このリポジトリと setup.sh](#3-このリポジトリと-setupsh) | `./setup.sh` で一括インストール＆設定リンク |
+| 4 | [入れたあとの設定](#4-入れたあとの設定) | 権限許可・ログイン・Xcode 初期設定 |
 
 ## このリポジトリのファイル
 
-| ファイル | 中身 |
-| --- | --- |
-| `Brewfile` | Homebrew で入れるもの。公式が Homebrew での入れ方を案内しているものだけを書く（例外は cocoapods） |
+| ファイル | 中身 | リンク先 |
+| --- | --- | --- |
+| `setup.sh` | `brew bundle`・設定リンク・`uv` の Python 導入をまとめて実行 | — |
+| `Brewfile` | Homebrew で入れる CLI とアプリの一覧 | — |
+| `config/git/config` | Git の名前・メール（GitHub noreply） | `~/.gitconfig` |
+| `config/karabiner/karabiner.json` | ANSI キーボード設定、左 option→英数 / 右 option→かな | `~/.config/karabiner`（フォルダごと） |
+| `config/zsh/zprofile` | Homebrew の PATH 設定 | `~/.zprofile` |
+| `config/zsh/zshrc` | `~/.local/bin` の PATH 設定と `~/.zshrc.local` の読み込み | `~/.zshrc` |
 
 ## 新しい Mac のセットアップ
 
-### 1. Karabiner-Elements
+### 1. Xcode
 
-日本語入力に必要なので、最初に入れます。
+ダウンロードに時間がかかるので、最初に始めておきます。
 
-- [ダウンロード（公式）](https://karabiner-elements.pqrs.org/)
+- [App Store](https://apps.apple.com/jp/app/xcode/id497799835)
 
-入れたあと、画面の案内に従って次の 4 つを許可します。
+### 2. Homebrew
+
+- [インストール方法（公式）](https://brew.sh/ja/)
+
+インストールの最後に表示される「Next steps」のコマンドを実行して、`brew` コマンドを使えるようにします（手順 3 で `~/.zprofile` をリンクすると、それ以降も自動で読み込まれます）。
+
+### 3. このリポジトリと setup.sh
+
+Karabiner-Elements を起動する**前**に実行します。
+
+```bash
+git clone https://github.com/gawasa29/dotfiles.git ~/work/dotfiles
+cd ~/work/dotfiles
+./setup.sh
+```
+
+`./setup.sh` は次の 3 つをまとめて実行します（何度実行しても安全で、すでに設定ファイルやフォルダがある場合は `.bak.<日時>` に退避してからリンクを貼ります）。
+
+1. `Brewfile` の CLI・アプリを `brew bundle` で一括インストール
+2. Git / zsh / Karabiner-Elements の設定ファイルをシンボリックリンク（Karabiner-Elements は公式の推奨どおり `~/.config/karabiner` フォルダごとリンクし、自動生成される `assets/`・`automatic_backups/` は `.gitignore` で除外）
+3. `uv python install --default` で新しい Python をデフォルトに設定
+
+終わったら新しいターミナルを開きます（`which python3` が `~/.local/bin/python3` になっていれば OK です）。マシン固有のシェル設定は `~/.zshrc.local` に書くと自動で読み込まれます。
+
+`Brewfile` で入るものは次のとおりです。
+
+**CLI**
+
+| 名前 | 用途 | 公式 |
+| --- | --- | --- |
+| `ffmpeg` | 動画や音声の変換・処理（yt-dlp でも使う） | [リンク](https://ffmpeg.org/) |
+| `gh` | GitHub の操作 | [リンク](https://cli.github.com/) |
+| `node` | Node.js と npm | [リンク](https://nodejs.org/) |
+| `uv` | Python とそのパッケージの管理 | [リンク](https://docs.astral.sh/uv/) |
+| `yt-dlp` | 動画や音声のダウンロード | [リンク](https://github.com/yt-dlp/yt-dlp) |
+| `1password-cli` | ターミナルから 1Password を使う | [リンク](https://developer.1password.com/docs/cli/get-started/) |
+| `grok-build` | xAI の Grok CLI（`grok` コマンド） | [リンク](https://grok.com/product/build) |
+
+**アプリ**
+
+| 名前 | 用途 | 公式 |
+| --- | --- | --- |
+| `1password` | パスワード管理 | [リンク](https://1password.com/) |
+| `antigravity` | Google の AI エージェント | [リンク](https://antigravity.google/) |
+| `chatgpt` | ChatGPT デスクトップアプリ | [リンク](https://chatgpt.com/) |
+| `claude` | Claude デスクトップアプリ | [リンク](https://claude.com/download) |
+| `discord` | チャット・通話アプリ | [リンク](https://discord.com/) |
+| `google-chrome` | ブラウザ | [リンク](https://www.google.com/chrome/) |
+| `google-gemini` | Google Gemini デスクトップアプリ | [リンク](https://gemini.google/desktop/) |
+| `karabiner-elements` | キーボードのカスタマイズ | [リンク](https://karabiner-elements.pqrs.org/) |
+| `linear` | 開発のタスク・イシュー管理 | [リンク](https://linear.app/) |
+| `obsidian` | メモアプリ | [リンク](https://obsidian.md/) |
+| `tailscale-app` | VPN（端末どうしを安全につなぐ） | [リンク](https://tailscale.com/) |
+| `zed` | エディタ | [リンク](https://zed.dev/) |
+
+### 4. 入れたあとの設定
+
+ここからは、ログインや OS の権限許可など、手動で進める作業です。
+
+#### 最初に済ませる 2 つ
+
+**1Password にサインインし、CLI と連携する**
+
+ほかのアプリのサインインに使うので、最初に済ませます。
+
+- 1Password を開いてサインインする
+- Settings > Developer で「Integrate with 1Password CLI」をオンにする（日本語表示では名前が違うことがあります）
+
+**Karabiner-Elements の権限を許可する**
+
+Karabiner-Elements を起動し、画面の案内に従って次の 4 つを許可します（キーボード種別 ANSI と、左 option→英数 / 右 option→かな の設定は手順 3 で反映済みです）。
 
 - バックグラウンドでの実行
 - アクセシビリティ
 - 入力監視
 - ドライバ機能拡張
 
-最初にキーボードの種類を聞かれたら、ANSI を選びます。
-
-続けて、左 option で英数、右 option でかなに切り替わるようにします。Karabiner-Elements の設定画面で「Simple Modifications」を開き、「For all devices」を選んだまま「Add item」で次の 2 つを足します。
-
-| 左（変える前のキー） | 右（変えたあとのキー） |
-| --- | --- |
-| `left_option` | ABC キー（英数キー） |
-| `right_option` | あいうキー（かなキー） |
-
-### 2. Xcode
-
-ダウンロードに時間がかかるので、早めに始めておきます。
-
-- [App Store](https://apps.apple.com/jp/app/xcode/id497799835)
-
-### 3. Google Chrome
-
-- [ダウンロード（公式）](https://www.google.com/chrome/)
-
-### 4. 1Password
-
-ほかのアプリのサインインに使うので、早めに入れます。
-
-- [ダウンロード（公式）](https://1password.com/downloads/mac)
-
-### 5. Claude Desktop
-
-Claude のデスクトップアプリです。Claude Code は、このアプリの「Code」タブでも使えます。
-
-- [ダウンロード（公式）](https://claude.com/download)
-
-**Claude Code の CLI**
-
-ターミナルからも `claude` コマンドで Claude Code を使えるように、CLI も入れておきます。入れ方は変わることがあるので、公式ページで推奨されている方法で入れます。
-
-- [インストール方法（公式）](https://code.claude.com/docs/en/setup)
-
-### 6. Homebrew
-
-- [インストール方法（公式）](https://brew.sh/ja/)
-
-インストールの最後に表示される「Next steps」のコマンドも実行して、`brew` コマンドを使えるようにします。
-
-### 7. このリポジトリと Brewfile
-
-```bash
-git clone https://github.com/gawasa29/dotfiles.git ~/work/dotfiles
-cd ~/work/dotfiles
-brew trust btwld/fvm
-brew trust mobai-app/tap
-brew bundle
-```
-
-`brew trust` は tap を信頼済みにするコマンドです（`btwld/fvm` は fvm、`mobai-app/tap` は simslim の tap）。これを先に実行しないと、`brew bundle` が `Refusing to load formula btwld/fvm/fvm from untrusted tap btwld/fvm.` のように止まります。
-
-`Brewfile` に書いてある次のものが入ります。
-
-| 名前 | 用途 | 公式の案内 |
-| --- | --- | --- |
-| gh | GitHub の操作 | [リンク](https://github.com/cli/cli/blob/trunk/docs/install_macos.md) |
-| fvm | Flutter のバージョン管理 | [リンク](https://fvm.app/documentation/getting-started/installation) |
-| cocoapods | iOS アプリのビルド（Flutter で使う） | [リンク](https://formulae.brew.sh/formula/cocoapods)（公式は `gem install` を案内。Homebrew のほうが入れやすいので例外として Brewfile に書く） |
-| simslim | iOS シミュレータの裏で動く不要なプロセスを止めて軽くする | [リンク](https://github.com/mobai-app/simslim) |
-| uv | Python とそのパッケージの管理 | [リンク](https://docs.astral.sh/uv/getting-started/installation/) |
-| 1password-cli | ターミナルから 1Password を使う | [リンク](https://developer.1password.com/docs/cli/get-started/) |
-| zed | エディタ | [リンク](https://zed.dev/docs/installation) |
-
-### 8. 入れたあとの設定
+#### ターミナルで実行する設定
 
 **GitHub にログインし、Git の SSH 鍵を作る**
 
@@ -123,7 +122,7 @@ gh auth login --git-protocol ssh
 - SSH 鍵（`~/.ssh/id_ed25519`）がまだ無いので、新しく作って GitHub に登録するか聞かれます。作るを選びます。
 - これで、`git clone`・`git push` などが SSH でつながるようになります（[gh 公式の説明](https://cli.github.com/manual/gh_auth_login)）。
 
-このリポジトリは手順 7 で HTTPS で clone したので、SSH でつなぐように変えておきます。
+このリポジトリは手順 3 で HTTPS で clone したので、SSH でつなぐように変えておきます。
 
 ```bash
 cd ~/work/dotfiles
@@ -136,22 +135,17 @@ git remote set-url origin git@github.com:gawasa29/dotfiles.git
 ssh -T git@github.com
 ```
 
-**Git の名前とメールを設定する**
-
-コミットに記録される名前とメールです。メールは GitHub の noreply アドレスにして、本物のアドレスを公開しないようにします（[GitHub 公式の説明](https://docs.github.com/ja/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address)）。
+**Grok CLI にログインする**
 
 ```bash
-git config --global user.name "gawasa"
-git config --global user.email "61944230+gawasa29@users.noreply.github.com"
+grok login
 ```
 
-**1Password CLI をアプリと連携する**
+サインイン方法の選択画面が出たら、`Sign in with Grok` を選んでブラウザでログインします。
 
-1Password アプリの Settings > Developer で「Integrate with 1Password CLI」をオンにします。日本語表示では名前が違うことがあります。
+**Xcode の初期設定をする**
 
-**Flutter を使えるようにする（fvm）**
-
-まず、[2. Xcode](#2-xcode) で入れた Xcode の初期設定をします（[Flutter 公式の手順](https://docs.flutter.dev/platform-integration/ios/setup)）。Xcode のダウンロードとインストールが終わってから実行します。
+[1. Xcode](#1-xcode) のダウンロードとインストールが終わってから実行します。
 
 1 行目でコマンドラインツールをこの Xcode に向けて初回起動の準備をし、2 行目でライセンスに同意し、3 行目で iOS のプラットフォームとシミュレータをダウンロードします。
 
@@ -161,87 +155,18 @@ sudo xcodebuild -license
 xcodebuild -downloadPlatform iOS
 ```
 
-次に、fvm で Flutter の stable を入れ、ふだん使う Flutter にします（[fvm 公式の手順](https://fvm.app/documentation/guides/global-configuration)）。
+#### 各アプリのログイン・同期
 
-```bash
-fvm global stable
-```
-
-`flutter` コマンドを使えるように、`~/fvm/default/bin` を PATH に足します。
-
-```bash
-echo 'export PATH="$HOME/fvm/default/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-最後に、足りないものがないか確かめます。
-
-```bash
-flutter doctor
-```
-
-プロジェクトで使う Flutter のバージョンは、プロジェクトの `.fvmrc` に書いてあります。プロジェクトのフォルダで次を実行すると、そのバージョンが入ります。
-
-```bash
-fvm install
-```
-
-**Python を入れる（uv）**
-
-最初から入っている `python3` は Xcode に付いてくる古い Python（3.9）なので、uv で新しい Python を入れ、ふだん使う Python にします（[uv 公式の手順](https://docs.astral.sh/uv/guides/install-python/)）。
-
-```bash
-uv python install --default
-```
-
-`python` と `python3` が `~/.local/bin` に置かれます。`--default` はまだ試験中の機能なので、実行すると `experimental` の警告が出ますが、そのまま使えます。
-
-`~/.local/bin` が PATH に入っていなければ、次で `~/.zshrc` に足します。入っていれば `already in PATH` と出て、何も変わりません。
-
-```bash
-uv python update-shell
-source ~/.zshrc
-```
-
-新しいターミナルで `python3 --version` を実行し、uv で入れたバージョンが出れば大丈夫です。
-
-### 9. Node.js
-
-- [ダウンロード（公式）](https://nodejs.org/ja/download)
-
-### 10. Muse
-
-Meta の AI エージェントのデスクトップアプリです。App Store ではなく、Meta の公式サイトからダウンロードします。
-
-- [ダウンロード（公式）](https://ai.meta.com/muse/download/)
-
-### 11. op-stash
-
-1Password CLI で読んだ秘密を、しばらくメモリに覚えておくツールです。続けて読むたびに 1Password の確認が出るのを防ぎます。Node.js 22 以上と 1Password CLI が必要です。
-
-```bash
-npm install -g @davidwells/op-stash
-```
-
-- [README（公式）](https://github.com/DavidWells/configorama/tree/master/packages/op-stash#readme)
-
-### 12. pnpm
-
-npm の代わりに使うパッケージマネージャーです。DeepSeek Harness（dsh）の Web UI でプラグインを入れるときに使われます。
-
-```bash
-npm install -g --allow-scripts=pnpm pnpm
-```
-
-`--allow-scripts=pnpm` を付けます。付けないと pnpm のインストール時のスクリプトが止められ（`install scripts blocked` の警告が出ます）、`pnpm` が仮のファイルのまま残ります。ターミナルからは動きますが、dsh のようにほかのアプリから起動すると `ENOEXEC` で失敗します。
-
-- [インストール方法（公式）](https://pnpm.io/installation)
-
-### 13. Asana
-
-タスクとプロジェクトの管理アプリです。
-
-- [ダウンロード（公式）](https://asana.com/download)
+- [ ] **Google Chrome** — Google アカウントでサインイン・同期
+- [ ] **Tailscale** — 起動して VPN 構成を許可し、ログイン
+- [ ] **Obsidian** — サインインして Vault を同期（または開く）
+- [ ] **Antigravity** — Google アカウントでサインイン
+- [ ] **ChatGPT** — サインイン
+- [ ] **Claude** — サインイン
+- [ ] **Gemini** — Google アカウントでサインイン
+- [ ] **Discord** — サインイン
+- [ ] **Linear** — サインイン
+- [ ] **Zed** — 必要に応じてサインイン・設定同期
 
 ## Brewfile を変えるとき
 
