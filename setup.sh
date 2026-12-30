@@ -40,6 +40,7 @@ link_item "$DOTFILES_DIR/config/git/config" "$HOME/.gitconfig"
 link_item "$DOTFILES_DIR/config/zsh/zprofile" "$HOME/.zprofile"
 link_item "$DOTFILES_DIR/config/zsh/zshrc" "$HOME/.zshrc"
 link_item "$DOTFILES_DIR/config/karabiner" "$HOME/.config/karabiner"
+link_item "$DOTFILES_DIR/bin/op-ai" "$HOME/.local/bin/op-ai"
 
 if command -v uv >/dev/null 2>&1; then
   echo "==> Installing default Python with uv"

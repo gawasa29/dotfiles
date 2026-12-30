@@ -24,6 +24,7 @@ Homebrew（`Brewfile`）で入れられる CLI・アプリと、主な設定フ�
 | `config/karabiner/karabiner.json` | ANSI キーボード設定、左 option→英数 / 右 option→かな | `~/.config/karabiner`（フォルダごと） |
 | `config/zsh/zprofile` | Homebrew の PATH 設定 | `~/.zprofile` |
 | `config/zsh/zshrc` | `~/.local/bin` の PATH 設定と `~/.zshrc.local` の読み込み | `~/.zshrc` |
+| `bin/op-ai` | 1Password Service Account 用の非対話 CLI ラッパー（macOS キーチェーン参照） | `~/.local/bin/op-ai` |
 
 ## 新しい Mac のセットアップ
 
@@ -114,6 +115,25 @@ Karabiner-Elements を起動し、画面の案内に従って次の 4 つを許�
 - ドライバ機能拡張
 
 #### ターミナルで実行する設定
+
+**1Password Service Account トークンをキーチェーンへ登録する（`op-ai` 用・任意）**
+
+自動化専用ボールトだけを Touch ID なしで読みたい場合は、1Password の Service Account トークン（`ops_...`）を macOS キーチェーンへ登録します（普段の `op` コマンドは従来通り Touch ID 付きで動作します）。
+
+```bash
+security add-generic-password -U \
+  -a "$USER" \
+  -s "op-ai-service-account-token" \
+  -l "1Password Service Account (Automation)" \
+  -w "$(op read 'op://<VAULT_NAME>/<SERVICE_ACCOUNT_TOKEN_ITEM>/password')" \
+  -T /usr/bin/security
+```
+
+登録できたら、Touch ID なしで対象ボールトだけ見えるか確かめます。
+
+```bash
+op-ai vault list
+```
 
 **GitHub にログインし、Git の SSH 鍵を作る**
 

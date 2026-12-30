@@ -1,0 +1,16 @@
+#!/bin/zsh
+set -euo pipefail
+
+# Non-interactive 1Password CLI wrapper backed by a Service Account token
+# stored in macOS Keychain (no plaintext token file on disk).
+KEYCHAIN_SERVICE="${OP_AI_KEYCHAIN_SERVICE:-op-ai-service-account-token}"
+
+TOKEN="$(/usr/bin/security find-generic-password -a "${USER}" -s "${KEYCHAIN_SERVICE}" -w 2>/dev/null || true)"
+if [[ -z "$TOKEN" ]]; then
+  echo "op-ai: macOS Keychain item '${KEYCHAIN_SERVICE}' not found. See ~/work/dotfiles/README.md." >&2
+  exit 1
+fi
+
+export OP_SERVICE_ACCOUNT_TOKEN="$TOKEN"
+unset TOKEN
+exec /opt/homebrew/bin/op "$@"
